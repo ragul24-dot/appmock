@@ -94,4 +94,32 @@
     <string name="loading_creating_account">Creating your account...</string>
     <string name="dialog_register_failed">Registration Failed</string>
     <string name="cd_back_button">Navigate back</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_welcome_named">Welcome, %1$s</string>
+    <string name="home_welcome_default">Welcome to Findora</string>
+    <string name="home_subtitle">Lost something? Find it here.</string>
+    <string name="home_hero_badge">QUICK REPORT</string>
+    <string name="home_hero_title">Help reunite lost items faster</string>
+    <string name="btn_report_lost">Report Lost</string>
+    <string name="btn_report_found">Report Found</string>
+    <string name="stat_lost">Lost</string>
+    <string name="stat_found">Found</string>
+    <string name="stat_total">Total</string>
+    <string name="section_categories">Categories</string>
+    <string name="section_recent_items">Recent Listings</string>
+    <string name="chip_all">All</string>
+    <string name="chip_lost">Lost</string>
+    <string name="chip_found">Found</string>
+    <string name="badge_lost">LOST</string>
+    <string name="badge_found">FOUND</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_item_icon">Item category icon</string>
+    <string name="home_empty_title">No matching items</string>
+    <string name="home_empty_message">Try a different keyword or reset the category filter.</string>
+    <string name="home_clear_filters">Reset Filters</string>
+    <string name="home_report_soon">Item reporting form will open here in the report flow step.</string>
+    <string name="home_logout_title">Sign Out</string>
+    <string name="home_logout_message">Do you want to sign out of %1$s?</string>
+    <string name="btn_sign_out">Sign Out</string>
 </resources>
