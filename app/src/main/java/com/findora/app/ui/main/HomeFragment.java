@@ -247,6 +247,7 @@ public class HomeFragment extends Fragment {
                 }
                 allReports.clear();
                 allReports.addAll(fetched);
+                setupGreeting(getView());
                 tvStatLost.setText(String.valueOf(lostCount));
                 tvStatFound.setText(String.valueOf(foundCount));
                 tvStatTotal.setText(String.valueOf(fetched.size()));

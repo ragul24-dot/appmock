@@ -231,4 +231,17 @@
     <string name="chip_resolved">Resolved</string>
     <string name="stat_resolved">Resolved</string>
     <string name="dialog_report_updated_title">Report Updated</string>
+
+    <!-- Profile Screen Enhancements -->
+    <string name="profile_email_label">Email</string>
+    <string name="profile_my_total">Total</string>
+    <string name="profile_my_resolved">Resolved</string>
+    <string name="profile_badge_verified">Verified Member</string>
+    <string name="profile_badge_member">Findora Member</string>
+    <string name="btn_edit_profile">Edit Profile</string>
+    <string name="dialog_edit_profile_title">Edit Profile</string>
+    <string name="btn_save_profile">Save Profile</string>
+    <string name="profile_updated_msg">Your profile has been updated.</string>
+    <string name="profile_section_account">Account Details</string>
+    <string name="profile_section_stats">Report Statistics</string>
 </resources>
