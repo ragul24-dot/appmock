@@ -54,6 +54,11 @@
             android:name=".ui.detail.ItemDetailsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.profile.EditProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

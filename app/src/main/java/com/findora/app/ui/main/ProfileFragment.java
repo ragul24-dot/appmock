@@ -1,44 +1,42 @@
 package com.findora.app.ui.main;
 
-import android.app.Dialog;
+import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
+import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.findora.app.MainActivity;
 import com.findora.app.R;
-import com.findora.app.data.db.FindoraDao;
 import com.findora.app.data.firebase.FirebaseAuthManager;
 import com.findora.app.data.firebase.FirebaseConfig;
-import com.findora.app.data.firebase.FirestoreManager;
 import com.findora.app.data.repository.ReportRepository;
 import com.findora.app.model.ItemReport;
 import com.findora.app.model.User;
 import com.findora.app.ui.auth.LoginActivity;
 import com.findora.app.ui.common.FindoraAlertDialog;
-import com.findora.app.ui.common.FindoraInputHelper;
+import com.findora.app.ui.profile.EditProfileActivity;
+import com.findora.app.util.ImageUtils;
 import com.findora.app.util.SessionManager;
 import com.findora.app.util.ValidationUtils;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Profile tab displaying user name, email, phone number, location area,
- * report statistics (Lost, Found, Resolved, Total), edit profile dialog, and logout.
+ * Profile tab displaying avatar, user name, email, phone number, location area,
+ * report statistics (Lost, Found, Resolved, Total), Edit Profile launch, and logout.
  */
 public class ProfileFragment extends Fragment {
 
@@ -46,9 +44,9 @@ public class ProfileFragment extends Fragment {
 
     private SessionManager sessionManager;
     private ReportRepository reportRepository;
-    private FindoraDao dao;
-    private FirestoreManager firestoreManager;
 
+    private ImageView ivAvatar;
+    private ImageView ivAvatarPlaceholder;
     private TextView tvName;
     private TextView tvEmail;
     private TextView tvEmailRow;
@@ -60,6 +58,16 @@ public class ProfileFragment extends Fragment {
     private TextView tvFoundCount;
     private TextView tvResolvedCount;
     private TextView tvTotalCount;
+
+    private final ActivityResultLauncher<Intent> editProfileLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK) {
+                    refreshData();
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).refreshAllTabs();
+                    }
+                }
+            });
 
     @Nullable
     @Override
@@ -77,9 +85,9 @@ public class ProfileFragment extends Fragment {
 
         sessionManager = new SessionManager(requireContext());
         reportRepository = new ReportRepository(requireContext());
-        dao = new FindoraDao(requireContext());
-        firestoreManager = new FirestoreManager(requireContext());
 
+        ivAvatar = view.findViewById(R.id.ivProfileAvatar);
+        ivAvatarPlaceholder = view.findViewById(R.id.ivProfileAvatarPlaceholder);
         tvName = view.findViewById(R.id.tvProfileName);
         tvEmail = view.findViewById(R.id.tvProfileEmail);
         tvEmailRow = view.findViewById(R.id.tvProfileEmailRow);
@@ -92,7 +100,8 @@ public class ProfileFragment extends Fragment {
         tvResolvedCount = view.findViewById(R.id.tvProfileResolvedCount);
         tvTotalCount = view.findViewById(R.id.tvProfileTotalCount);
 
-        view.findViewById(R.id.btnEditProfile).setOnClickListener(v -> showEditProfileDialog());
+        view.findViewById(R.id.btnEditProfile).setOnClickListener(v ->
+                editProfileLauncher.launch(new Intent(requireContext(), EditProfileActivity.class)));
 
         view.findViewById(R.id.btnViewMyReports).setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
@@ -122,6 +131,8 @@ public class ProfileFragment extends Fragment {
         tvBackend.setText(FirebaseConfig.isFirebaseAvailable(requireContext())
                 ? R.string.splash_mode_cloud
                 : R.string.splash_mode_demo);
+
+        loadAvatar(user.getProfileImageUrl());
 
         String userId = user.getUserId();
         if (!ValidationUtils.isNotEmpty(userId) || dbExecutor.isShutdown()) {
@@ -161,79 +172,32 @@ public class ProfileFragment extends Fragment {
         });
     }
 
-    private void showEditProfileDialog() {
-        User current = sessionManager.getCurrentUser();
-        Dialog dialog = new Dialog(requireContext());
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        View content = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_edit_profile, null);
-
-        TextInputLayout tilName = content.findViewById(R.id.tilEditName);
-        TextInputLayout tilPhone = content.findViewById(R.id.tilEditPhone);
-        TextInputLayout tilArea = content.findViewById(R.id.tilEditArea);
-        TextInputEditText etName = content.findViewById(R.id.etEditName);
-        TextInputEditText etPhone = content.findViewById(R.id.etEditPhone);
-        TextInputEditText etArea = content.findViewById(R.id.etEditArea);
-
-        etName.setText(current.getFullName());
-        etPhone.setText(current.getPhoneNumber());
-        etArea.setText(current.getLocationArea());
-
-        content.findViewById(R.id.btnEditCancel).setOnClickListener(v -> dialog.dismiss());
-        content.findViewById(R.id.btnEditSave).setOnClickListener(v -> {
-            String newName = FindoraInputHelper.getTrimmedText(tilName);
-            String newPhone = FindoraInputHelper.getTrimmedText(tilPhone);
-            String newArea = FindoraInputHelper.getTrimmedText(tilArea);
-
-            boolean valid = true;
-            if (!ValidationUtils.hasMinLength(newName, 2)) {
-                tilName.setError(getString(R.string.err_name_short));
-                valid = false;
-            } else {
-                FindoraInputHelper.clearError(tilName);
-            }
-            if (ValidationUtils.isNotEmpty(newPhone) && !ValidationUtils.isValidPhone(newPhone)) {
-                tilPhone.setError(getString(R.string.err_phone_invalid));
-                valid = false;
-            } else {
-                FindoraInputHelper.clearError(tilPhone);
-            }
-            if (!valid) {
+    private void loadAvatar(String imageData) {
+        if (!ValidationUtils.isNotEmpty(imageData) || imageData.startsWith("http") || dbExecutor.isShutdown()) {
+            ivAvatar.setImageDrawable(null);
+            ivAvatar.setVisibility(View.GONE);
+            ivAvatarPlaceholder.setVisibility(View.VISIBLE);
+            return;
+        }
+        dbExecutor.execute(() -> {
+            Bitmap bitmap = ImageUtils.base64ToBitmap(imageData);
+            if (getActivity() == null) {
                 return;
             }
-
-            current.setFullName(newName);
-            current.setPhoneNumber(newPhone);
-            current.setLocationArea(newArea);
-
-            dialog.dismiss();
-            dbExecutor.execute(() -> {
-                dao.updateUser(current);
-                sessionManager.saveUserSession(current);
-                firestoreManager.syncUserProfile(current, res -> {
-                    if (getActivity() == null) return;
-                    requireActivity().runOnUiThread(() -> {
-                        if (!isAdded()) return;
-                        refreshData();
-                        if (getActivity() instanceof MainActivity) {
-                            ((MainActivity) getActivity()).refreshAllTabs();
-                        }
-                        FindoraAlertDialog.showInfo(
-                                requireActivity(),
-                                getString(R.string.dialog_edit_profile_title),
-                                getString(R.string.profile_updated_msg)
-                        );
-                    });
-                });
+            requireActivity().runOnUiThread(() -> {
+                if (!isAdded() || getView() == null) {
+                    return;
+                }
+                if (bitmap != null) {
+                    ivAvatar.setImageBitmap(bitmap);
+                    ivAvatar.setVisibility(View.VISIBLE);
+                    ivAvatarPlaceholder.setVisibility(View.GONE);
+                } else {
+                    ivAvatar.setVisibility(View.GONE);
+                    ivAvatarPlaceholder.setVisibility(View.VISIBLE);
+                }
             });
         });
-
-        dialog.setContentView(content);
-        Window window = dialog.getWindow();
-        if (window != null) {
-            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        }
-        dialog.show();
     }
 
     private void confirmSignOut() {

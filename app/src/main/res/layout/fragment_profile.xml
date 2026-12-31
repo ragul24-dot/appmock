@@ -25,19 +25,32 @@
             android:orientation="vertical"
             android:padding="@dimen/space_lg">
 
-            <FrameLayout
-                android:layout_width="80dp"
-                android:layout_height="80dp"
-                android:background="@drawable/bg_badge_translucent">
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="84dp"
+                android:layout_height="84dp"
+                app:cardBackgroundColor="#33FFFFFF"
+                app:cardCornerRadius="42dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#66FFFFFF"
+                app:strokeWidth="2dp">
 
                 <ImageView
+                    android:id="@+id/ivProfileAvatar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/cd_profile_photo"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+
+                <ImageView
+                    android:id="@+id/ivProfileAvatarPlaceholder"
                     android:layout_width="42dp"
                     android:layout_height="42dp"
                     android:layout_gravity="center"
                     android:contentDescription="@string/cd_profile_icon"
                     android:src="@drawable/ic_profile"
                     app:tint="@color/findora_white" />
-            </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/tvProfileName"

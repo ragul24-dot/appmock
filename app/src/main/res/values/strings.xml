@@ -244,4 +244,11 @@
     <string name="profile_updated_msg">Your profile has been updated.</string>
     <string name="profile_section_account">Account Details</string>
     <string name="profile_section_stats">Report Statistics</string>
+
+    <!-- Edit Profile Screen -->
+    <string name="edit_profile_subtitle">Update your name, phone number, location, and photo.</string>
+    <string name="btn_change_photo">Change Photo</string>
+    <string name="cd_profile_photo">Profile photo preview</string>
+    <string name="loading_saving_profile">Saving profile...</string>
+    <string name="helper_email_readonly">Email cannot be changed after sign up.</string>
 </resources>
