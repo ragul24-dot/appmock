@@ -10,27 +10,50 @@
     android:paddingTop="@dimen/space_md"
     android:paddingEnd="@dimen/space_lg">
 
-    <TextView
-        style="@style/TextAppearance.Findora.Display"
-        android:layout_width="wrap_content"
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/explore_title"
-        android:textSize="24sp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        style="@style/TextAppearance.Findora.Body"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="@string/explore_subtitle"
-        android:textSize="13sp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
+            <TextView
+                style="@style/TextAppearance.Findora.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/explore_title"
+                android:textSize="24sp" />
+
+            <TextView
+                style="@style/TextAppearance.Findora.Body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/explore_subtitle"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnExploreReset"
+            style="@style/Widget.Findora.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_reset_filters" />
+    </LinearLayout>
+
+    <!-- Search Bar -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilExploreSearch"
         style="@style/Widget.Findora.InputLayout.Search"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_md"
+        android:layout_marginTop="12dp"
         app:endIconMode="clear_text"
         app:startIconDrawable="@drawable/ic_search">
 
@@ -47,11 +70,12 @@
             android:textSize="14sp" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- Type Filter Chips -->
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/chipGroupExploreType"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="8dp"
         app:selectionRequired="true"
         app:singleLine="true"
         app:singleSelection="true">
@@ -79,16 +103,95 @@
             android:text="@string/chip_found" />
     </com.google.android.material.chip.ChipGroup>
 
+    <!-- Category Filter Chips -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupExploreCategory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true" />
+    </HorizontalScrollView>
+
+    <!-- Location Filter & Sort Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilLocationFilter"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:hint="@string/filter_location_hint"
+            app:boxCornerRadiusBottomEnd="@dimen/radius_md"
+            app:boxCornerRadiusBottomStart="@dimen/radius_md"
+            app:boxCornerRadiusTopEnd="@dimen/radius_md"
+            app:boxCornerRadiusTopStart="@dimen/radius_md"
+            app:startIconDrawable="@drawable/ic_location"
+            app:startIconTint="?attr/colorSecondary">
+
+            <AutoCompleteTextView
+                android:id="@+id/actvLocationFilter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:inputType="none"
+                android:maxLines="1"
+                android:minHeight="46dp"
+                android:text="@string/filter_all_locations"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="13sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSortMode"
+            style="@style/Widget.Findora.Button.BlueTonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="46dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="@string/sort_latest"
+            android:textSize="13sp"
+            app:icon="@drawable/ic_filter"
+            app:iconSize="18dp" />
+    </LinearLayout>
+
+    <!-- Results Count -->
+    <TextView
+        android:id="@+id/tvExploreCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        tools:text="10 reports • Latest" />
+
+    <!-- Report List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvExploreItems"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingBottom="@dimen/space_md"
         tools:listitem="@layout/item_report_card" />
 
+    <!-- Empty State -->
     <com.findora.app.ui.common.EmptyStateView
         android:id="@+id/emptyExploreView"
         android:layout_width="match_parent"
