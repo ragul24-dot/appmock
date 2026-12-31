@@ -1,9 +1,13 @@
 package com.findora.app;
 
+import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,13 +19,11 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.findora.app.model.ItemReport;
-import com.findora.app.ui.common.FindoraAlertDialog;
+import com.findora.app.ui.detail.ItemDetailsActivity;
 import com.findora.app.ui.main.ExploreFragment;
 import com.findora.app.ui.main.HomeFragment;
 import com.findora.app.ui.main.MyReportsFragment;
 import com.findora.app.ui.main.ProfileFragment;
-import com.findora.app.util.DateUtils;
-import com.findora.app.util.ValidationUtils;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 /**
@@ -42,6 +44,13 @@ public class MainActivity extends AppCompatActivity {
     private MyReportsFragment myReportsFragment;
     private ProfileFragment profileFragment;
     private @IdRes int activeTabId = R.id.nav_home;
+
+    private final ActivityResultLauncher<Intent> detailsLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK) {
+                    refreshAllTabs();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -108,30 +117,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void showReportDetailsDialog(@NonNull ItemReport report) {
-        StringBuilder details = new StringBuilder();
-        details.append(report.getDescription()).append("\n\n")
-                .append("Category: ").append(report.getCategoryName()).append('\n')
-                .append("Location: ").append(report.getLocation()).append('\n')
-                .append("Status: ").append(report.getStatus()).append('\n')
-                .append("Reported: ").append(DateUtils.formatRelativeTime(report.getCreatedAt())).append('\n')
-                .append("By: ").append(report.getReporterName());
-        if (ValidationUtils.isNotEmpty(report.getReporterContact())) {
-            details.append(" (").append(report.getReporterContact()).append(')');
-        }
-        if (ValidationUtils.isNotEmpty(report.getRewardNote())) {
-            details.append("\nReward: ").append(report.getRewardNote());
-        }
-
-        new FindoraAlertDialog.Builder(this)
-                .setTitle(report.getTitle())
-                .setMessage(details.toString())
-                .setIcon(
-                        report.isLost() ? R.drawable.ic_lost_item : R.drawable.ic_found_item,
-                        report.isLost() ? R.color.findora_primary : R.color.findora_accent_blue_strong,
-                        report.isLost() ? R.drawable.bg_icon_circle_purple : R.drawable.bg_icon_circle_blue
-                )
-                .setPositiveButton(getString(R.string.dialog_ok), null)
-                .show();
+        Intent intent = new Intent(this, ItemDetailsActivity.class);
+        intent.putExtra(ItemDetailsActivity.EXTRA_REPORT_ID, report.getReportId());
+        intent.putExtra(ItemDetailsActivity.EXTRA_REPORT_TYPE, report.getType());
+        detailsLauncher.launch(intent);
     }
 
     private void showFragmentForTab(@IdRes int menuItemId) {

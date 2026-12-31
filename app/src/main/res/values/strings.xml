@@ -183,4 +183,26 @@
     <string name="sort_oldest">Oldest</string>
     <string name="sort_title_az">A–Z</string>
     <string name="btn_reset_filters">Clear</string>
+
+    <!-- Item Details Screen -->
+    <string name="details_section_description">Description</string>
+    <string name="details_section_info">Item Details</string>
+    <string name="details_section_reporter">Reporter Information</string>
+    <string name="details_section_options">Report Options</string>
+    <string name="details_reward_label">Reward / Note</string>
+    <string name="btn_contact_reporter">Contact Reporter</string>
+    <string name="btn_share_report">Share</string>
+    <string name="btn_claim_item">Notify Match / Claim</string>
+    <string name="btn_flag_report">Report Listing</string>
+    <string name="btn_mark_resolved">Mark as Resolved</string>
+    <string name="btn_reopen_report">Reopen Report</string>
+    <string name="cd_share">Share report</string>
+    <string name="dialog_claim_title">Notify Reporter</string>
+    <string name="dialog_claim_message">Send a notification to %1$s that you may have a match for \"%2$s\"?</string>
+    <string name="dialog_claim_sent">The reporter has been notified.</string>
+    <string name="dialog_flag_title">Report This Listing</string>
+    <string name="dialog_flag_message">Flag \"%1$s\" for review if it looks inaccurate or inappropriate.</string>
+    <string name="dialog_flag_sent">Thanks — this listing has been flagged for review.</string>
+    <string name="dialog_no_contact">No contact information was provided for this report.</string>
+    <string name="details_not_found">This report could not be loaded.</string>
 </resources>
