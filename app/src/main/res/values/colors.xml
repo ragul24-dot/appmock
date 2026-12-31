@@ -34,6 +34,9 @@
     <color name="findora_success_soft">#E6F4EC</color>
     <color name="findora_warning">#D97706</color>
     <color name="findora_warning_soft">#FEF3C7</color>
+    <color name="findora_danger">#C62828</color>
+    <color name="findora_danger_soft">#FFEBEE</color>
+    <color name="findora_scrim">#661B1628</color>
 
     <!-- Launcher Icon -->
     <color name="ic_launcher_background">#4A148C</color>

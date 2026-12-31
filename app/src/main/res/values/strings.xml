@@ -27,4 +27,21 @@
     <string name="color_purple_label">Deep Purple</string>
     <string name="color_white_label">Pure White</string>
     <string name="color_blue_label">Light Blue</string>
+
+    <!-- Common Components -->
+    <string name="hint_search">Search items, places, or updates...</string>
+    <string name="loading_default">Please wait...</string>
+    <string name="loading_searching">Searching nearby items...</string>
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_explore_title">Ready to Explore?</string>
+    <string name="dialog_explore_message">Start browsing recent lost and found updates near your location.</string>
+    <string name="dialog_post_title">Create a New Post</string>
+    <string name="dialog_post_message">Quick posting will let you share item photos, descriptions, and location in seconds.</string>
+    <string name="dialog_search_error">Please enter a search keyword first.</string>
+    <string name="empty_title">Nothing here yet</string>
+    <string name="empty_message">Items matching your search or saved picks will appear here.</string>
+    <string name="empty_action">Clear Search</string>
+    <string name="cd_dialog_icon">Dialog icon</string>
+    <string name="cd_empty_icon">Empty state icon</string>
 </resources>
