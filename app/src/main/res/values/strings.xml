@@ -146,4 +146,32 @@
     <string name="profile_area_label">Location Area</string>
     <string name="profile_not_set">Not set</string>
     <string name="profile_action_my_reports">View My Reports</string>
+
+    <!-- Report Item Form -->
+    <string name="report_lost_title">Report Lost Item</string>
+    <string name="report_lost_subtitle">Share clear details so others can help return your item.</string>
+    <string name="report_found_title">Report Found Item</string>
+    <string name="report_found_subtitle">Provide details to help the owner recognize their item.</string>
+    <string name="label_item_name">Item name</string>
+    <string name="label_category">Category</string>
+    <string name="label_description">Description</string>
+    <string name="label_date_lost">Date lost</string>
+    <string name="label_date_found">Date found</string>
+    <string name="label_location">Location</string>
+    <string name="label_photo">Item photo (optional)</string>
+    <string name="label_contact">Contact details (phone or email)</string>
+    <string name="label_reward_note">Reward / extra note (optional)</string>
+    <string name="btn_choose_photo">Choose Photo</string>
+    <string name="btn_remove_photo">Remove</string>
+    <string name="btn_submit_lost">Submit Lost Report</string>
+    <string name="btn_submit_found">Submit Found Report</string>
+    <string name="cd_selected_photo">Selected item photo preview</string>
+    <string name="err_item_required">Please enter the item name.</string>
+    <string name="err_category_required">Please select a category.</string>
+    <string name="err_description_required">Please describe the item.</string>
+    <string name="err_location_required">Please enter the location.</string>
+    <string name="err_contact_required">Please provide contact details.</string>
+    <string name="loading_saving_report">Saving report...</string>
+    <string name="dialog_report_saved_title">Report Submitted</string>
+    <string name="dialog_report_failed_title">Could Not Save Report</string>
 </resources>

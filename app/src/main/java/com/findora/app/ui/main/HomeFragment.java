@@ -1,5 +1,7 @@
 package com.findora.app.ui.main;
 
+import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -9,6 +11,8 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -25,6 +29,7 @@ import com.findora.app.model.ItemReport;
 import com.findora.app.ui.common.EmptyStateView;
 import com.findora.app.ui.common.FindoraAlertDialog;
 import com.findora.app.ui.home.ItemReportAdapter;
+import com.findora.app.ui.report.ReportItemActivity;
 import com.findora.app.util.DateUtils;
 import com.findora.app.util.SessionManager;
 import com.findora.app.util.ValidationUtils;
@@ -67,6 +72,13 @@ public class HomeFragment extends Fragment {
 
     private String selectedFilter = FILTER_ALL;
     private String searchQuery = "";
+
+    private final ActivityResultLauncher<Intent> reportLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && getActivity() instanceof MainActivity) {
+                    ((MainActivity) getActivity()).refreshAllTabs();
+                }
+            });
 
     @Nullable
     @Override
@@ -191,12 +203,11 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupActions(@NonNull View view) {
-        view.findViewById(R.id.btnReportLost).setOnClickListener(v ->
-                FindoraAlertDialog.showInfo(
-                        requireActivity(),
-                        getString(R.string.btn_report_lost),
-                        getString(R.string.home_report_soon)
-                ));
+        view.findViewById(R.id.btnReportLost).setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), ReportItemActivity.class);
+            intent.putExtra(ReportItemActivity.EXTRA_REPORT_TYPE, ItemReport.TYPE_LOST);
+            reportLauncher.launch(intent);
+        });
 
         view.findViewById(R.id.btnReportFound).setOnClickListener(v ->
                 FindoraAlertDialog.showInfo(
