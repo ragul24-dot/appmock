@@ -77,7 +77,7 @@ public final class DemoDataSeeder {
         dao.insertUser(jordan, DEMO_PASSWORD);
 
         // Sample lost items
-        dao.insertItemReport(new ItemReport(
+        ItemReport lostWallet = new ItemReport(
                 "lost_001", DEMO_USER_ID, alex.getFullName(), alex.getPhoneNumber(),
                 "Black Leather Wallet",
                 "Slim bi-fold wallet containing a library card and bus pass.",
@@ -88,7 +88,9 @@ public final class DemoDataSeeder {
                 now - TimeUnit.HOURS.toMillis(4),
                 now - TimeUnit.HOURS.toMillis(4),
                 "Coffee treat as thanks"
-        ));
+        );
+        lostWallet.setContactVisible(true);
+        dao.insertItemReport(lostWallet);
 
         dao.insertItemReport(new ItemReport(
                 "lost_002", USER_PRIYA_ID, priya.getFullName(), priya.getPhoneNumber(),
@@ -143,7 +145,7 @@ public final class DemoDataSeeder {
         ));
 
         // Sample found items
-        dao.insertItemReport(new ItemReport(
+        ItemReport foundWallet = new ItemReport(
                 "found_001", USER_PRIYA_ID, priya.getFullName(), priya.getPhoneNumber(),
                 "Dark Wallet near Study Desk",
                 "Found a dark bi-fold wallet on table 12; handed to library desk.",
@@ -154,7 +156,9 @@ public final class DemoDataSeeder {
                 now - TimeUnit.HOURS.toMillis(2),
                 now - TimeUnit.HOURS.toMillis(2),
                 ""
-        ));
+        );
+        foundWallet.setContactVisible(true);
+        dao.insertItemReport(foundWallet);
 
         dao.insertItemReport(new ItemReport(
                 "found_002", USER_JORDAN_ID, jordan.getFullName(), jordan.getPhoneNumber(),

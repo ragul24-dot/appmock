@@ -89,6 +89,7 @@ public final class FirestoreManager {
         doc.put("createdAt", report.getCreatedAt());
         doc.put("updatedAt", report.getUpdatedAt());
         doc.put("rewardNote", report.getRewardNote());
+        doc.put("contactVisible", report.isContactVisible());
 
         FirebaseFirestore.getInstance()
                 .collection(collection)

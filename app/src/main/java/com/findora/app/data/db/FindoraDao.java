@@ -221,6 +221,7 @@ public final class FindoraDao {
         values.put(ItemColumns.COL_EVENT_DATE_MILLIS, report.getEventDateMillis());
         values.put(ItemColumns.COL_UPDATED_AT, System.currentTimeMillis());
         values.put(ItemColumns.COL_REWARD_NOTE, report.getRewardNote());
+        values.put(ItemColumns.COL_CONTACT_VISIBLE, report.isContactVisible() ? 1 : 0);
 
         return db.update(
                 tableForType(report.getType()),
@@ -388,6 +389,7 @@ public final class FindoraDao {
         values.put(ItemColumns.COL_CREATED_AT, report.getCreatedAt());
         values.put(ItemColumns.COL_UPDATED_AT, report.getUpdatedAt());
         values.put(ItemColumns.COL_REWARD_NOTE, report.getRewardNote());
+        values.put(ItemColumns.COL_CONTACT_VISIBLE, report.isContactVisible() ? 1 : 0);
         return values;
     }
 
@@ -406,7 +408,7 @@ public final class FindoraDao {
     }
 
     private ItemReport readItem(Cursor c, String type) {
-        return new ItemReport(
+        ItemReport report = new ItemReport(
                 c.getString(c.getColumnIndexOrThrow(ItemColumns.COL_REPORT_ID)),
                 c.getString(c.getColumnIndexOrThrow(ItemColumns.COL_USER_ID)),
                 c.getString(c.getColumnIndexOrThrow(ItemColumns.COL_REPORTER_NAME)),
@@ -426,6 +428,11 @@ public final class FindoraDao {
                 c.getLong(c.getColumnIndexOrThrow(ItemColumns.COL_UPDATED_AT)),
                 c.getString(c.getColumnIndexOrThrow(ItemColumns.COL_REWARD_NOTE))
         );
+        int contactCol = c.getColumnIndex(ItemColumns.COL_CONTACT_VISIBLE);
+        if (contactCol >= 0) {
+            report.setContactVisible(c.getInt(contactCol) == 1);
+        }
+        return report;
     }
 
     private Notification readNotification(Cursor c) {

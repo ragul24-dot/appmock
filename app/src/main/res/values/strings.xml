@@ -205,4 +205,16 @@
     <string name="dialog_flag_sent">Thanks — this listing has been flagged for review.</string>
     <string name="dialog_no_contact">No contact information was provided for this report.</string>
     <string name="details_not_found">This report could not be loaded.</string>
+
+    <!-- Contact Owner & Privacy -->
+    <string name="label_share_contact">Allow others to view my contact details</string>
+    <string name="helper_share_contact">Off by default — your phone/email stays private until you grant permission.</string>
+    <string name="btn_call_owner">Call</string>
+    <string name="btn_whatsapp_owner">WhatsApp</string>
+    <string name="contact_hidden_notice">Private contact hidden by the reporter. Send a match request to connect safely.</string>
+    <string name="contact_visible_owner">Visible to others (permission granted)</string>
+    <string name="contact_private_owner">Private (only visible to you)</string>
+    <string name="btn_toggle_contact_show">Share My Contact</string>
+    <string name="btn_toggle_contact_hide">Hide My Contact</string>
+    <string name="dialog_whatsapp_missing">Could not open WhatsApp on this device.</string>
 </resources>

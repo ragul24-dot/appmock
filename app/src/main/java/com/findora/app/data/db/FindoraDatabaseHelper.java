@@ -66,11 +66,11 @@ public final class FindoraDatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Future schema migrations should preserve user data using ALTER TABLE statements.
-        db.execSQL("DROP TABLE IF EXISTS " + NotificationsTable.TABLE_NAME);
-        db.execSQL("DROP TABLE IF EXISTS " + FoundItemsTable.TABLE_NAME);
-        db.execSQL("DROP TABLE IF EXISTS " + LostItemsTable.TABLE_NAME);
-        db.execSQL("DROP TABLE IF EXISTS " + UsersTable.TABLE_NAME);
-        onCreate(db);
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE " + LostItemsTable.TABLE_NAME +
+                    " ADD COLUMN " + DatabaseContract.ItemColumns.COL_CONTACT_VISIBLE + " INTEGER NOT NULL DEFAULT 0;");
+            db.execSQL("ALTER TABLE " + FoundItemsTable.TABLE_NAME +
+                    " ADD COLUMN " + DatabaseContract.ItemColumns.COL_CONTACT_VISIBLE + " INTEGER NOT NULL DEFAULT 0;");
+        }
     }
 }

@@ -6,7 +6,7 @@ package com.findora.app.data.db;
 public final class DatabaseContract {
 
     public static final String DATABASE_NAME = "findora.db";
-    public static final int DATABASE_VERSION = 1;
+    public static final int DATABASE_VERSION = 2;
 
     private DatabaseContract() {
     }
@@ -66,6 +66,7 @@ public final class DatabaseContract {
         public static final String COL_CREATED_AT = "created_at";
         public static final String COL_UPDATED_AT = "updated_at";
         public static final String COL_REWARD_NOTE = "reward_note";
+        public static final String COL_CONTACT_VISIBLE = "contact_visible";
 
         private ItemColumns() {
         }
@@ -159,6 +160,7 @@ public final class DatabaseContract {
                 ItemColumns.COL_CREATED_AT + " INTEGER NOT NULL DEFAULT 0, " +
                 ItemColumns.COL_UPDATED_AT + " INTEGER NOT NULL DEFAULT 0, " +
                 ItemColumns.COL_REWARD_NOTE + " TEXT, " +
+                ItemColumns.COL_CONTACT_VISIBLE + " INTEGER NOT NULL DEFAULT 0, " +
                 "FOREIGN KEY(" + ItemColumns.COL_USER_ID + ") REFERENCES " +
                 UsersTable.TABLE_NAME + "(" + UsersTable.COL_USER_ID + ") ON DELETE CASCADE" +
                 ");";

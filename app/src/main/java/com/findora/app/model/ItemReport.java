@@ -32,6 +32,7 @@ public class ItemReport {
     private long createdAt;
     private long updatedAt;
     private String rewardNote;
+    private boolean contactVisible;
 
     public ItemReport() {
         this.reportId = "";
@@ -52,6 +53,7 @@ public class ItemReport {
         this.createdAt = 0L;
         this.updatedAt = 0L;
         this.rewardNote = "";
+        this.contactVisible = false;
     }
 
     public ItemReport(
@@ -92,6 +94,15 @@ public class ItemReport {
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.rewardNote = rewardNote;
+        this.contactVisible = false;
+    }
+
+    public boolean isContactVisible() {
+        return contactVisible;
+    }
+
+    public void setContactVisible(boolean contactVisible) {
+        this.contactVisible = contactVisible;
     }
 
     public String getReportId() {

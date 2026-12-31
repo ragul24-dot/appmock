@@ -23,6 +23,7 @@ import com.findora.app.data.repository.ReportRepository;
 import com.findora.app.model.ItemReport;
 import com.findora.app.model.Notification;
 import com.findora.app.ui.common.FindoraAlertDialog;
+import com.findora.app.util.ContactUtils;
 import com.findora.app.util.DateUtils;
 import com.findora.app.util.ImageUtils;
 import com.findora.app.util.SessionManager;
@@ -66,8 +67,14 @@ public class ItemDetailsActivity extends AppCompatActivity {
     private TextView tvDate;
     private TextView tvReporterName;
     private TextView tvReporterContact;
+    private TextView tvContactPrivacyBadge;
+    private View tvContactHiddenNotice;
+    private View contactActionsRow;
     private View nonOwnerOptions;
     private View ownerOptions;
+    private MaterialButton btnCallOwner;
+    private MaterialButton btnWhatsAppOwner;
+    private MaterialButton btnToggleContactVisibility;
     private MaterialButton btnToggleResolved;
 
     @Override
@@ -109,6 +116,12 @@ public class ItemDetailsActivity extends AppCompatActivity {
         tvDate = findViewById(R.id.tvDetailDate);
         tvReporterName = findViewById(R.id.tvReporterName);
         tvReporterContact = findViewById(R.id.tvReporterContact);
+        tvContactPrivacyBadge = findViewById(R.id.tvContactPrivacyBadge);
+        tvContactHiddenNotice = findViewById(R.id.tvContactHiddenNotice);
+        contactActionsRow = findViewById(R.id.contactActionsRow);
+        btnCallOwner = findViewById(R.id.btnCallOwner);
+        btnWhatsAppOwner = findViewById(R.id.btnWhatsAppOwner);
+        btnToggleContactVisibility = findViewById(R.id.btnToggleContactVisibility);
         nonOwnerOptions = findViewById(R.id.nonOwnerOptions);
         ownerOptions = findViewById(R.id.ownerOptions);
         btnToggleResolved = findViewById(R.id.btnToggleResolved);
@@ -116,7 +129,9 @@ public class ItemDetailsActivity extends AppCompatActivity {
         findViewById(R.id.btnDetailBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnDetailShareTop).setOnClickListener(v -> shareReport());
         findViewById(R.id.btnShareReport).setOnClickListener(v -> shareReport());
-        findViewById(R.id.btnContactReporter).setOnClickListener(v -> contactReporter());
+        btnCallOwner.setOnClickListener(v -> openPhoneDialer());
+        btnWhatsAppOwner.setOnClickListener(v -> openWhatsAppChat());
+        btnToggleContactVisibility.setOnClickListener(v -> toggleContactVisibility());
         findViewById(R.id.btnClaimItem).setOnClickListener(v -> confirmClaimNotification());
         findViewById(R.id.btnFlagReport).setOnClickListener(v -> confirmFlagReport());
         btnToggleResolved.setOnClickListener(v -> toggleResolvedStatus());
@@ -174,12 +189,38 @@ public class ItemDetailsActivity extends AppCompatActivity {
             rewardContainer.setVisibility(View.GONE);
         }
 
+        boolean isOwner = ReportRepository.canModifyReport(report, sessionManager.getUserId());
+        boolean canViewContact = isOwner || report.isContactVisible();
+        String rawContact = ValidationUtils.safeTrim(report.getReporterContact());
+        boolean hasPhone = ContactUtils.isPhoneNumber(rawContact);
+
         tvReporterName.setText(ValidationUtils.isNotEmpty(report.getReporterName())
                 ? report.getReporterName()
                 : "Findora Member");
-        tvReporterContact.setText(ValidationUtils.isNotEmpty(report.getReporterContact())
-                ? report.getReporterContact()
-                : getString(R.string.profile_not_set));
+        tvReporterContact.setText(ContactUtils.displayContactForViewer(rawContact, report.isContactVisible(), isOwner));
+
+        if (isOwner) {
+            tvContactPrivacyBadge.setVisibility(View.VISIBLE);
+            tvContactPrivacyBadge.setText(report.isContactVisible()
+                    ? R.string.contact_visible_owner
+                    : R.string.contact_private_owner);
+            btnToggleContactVisibility.setText(report.isContactVisible()
+                    ? R.string.btn_toggle_contact_hide
+                    : R.string.btn_toggle_contact_show);
+        } else {
+            tvContactPrivacyBadge.setVisibility(View.GONE);
+        }
+
+        if (canViewContact && ValidationUtils.isNotEmpty(rawContact)) {
+            tvContactHiddenNotice.setVisibility(View.GONE);
+            contactActionsRow.setVisibility(View.VISIBLE);
+            btnCallOwner.setEnabled(hasPhone || ValidationUtils.isValidEmail(rawContact));
+            btnCallOwner.setText(hasPhone ? R.string.btn_call_owner : R.string.btn_contact_reporter);
+            btnWhatsAppOwner.setVisibility(hasPhone ? View.VISIBLE : View.GONE);
+        } else {
+            contactActionsRow.setVisibility(View.GONE);
+            tvContactHiddenNotice.setVisibility(isOwner ? View.GONE : View.VISIBLE);
+        }
 
         String imageData = report.getImageUrl();
         if (ValidationUtils.isNotEmpty(imageData) && !imageData.startsWith("http")) {
@@ -195,7 +236,6 @@ public class ItemDetailsActivity extends AppCompatActivity {
             });
         }
 
-        boolean isOwner = ReportRepository.canModifyReport(report, sessionManager.getUserId());
         ownerOptions.setVisibility(isOwner ? View.VISIBLE : View.GONE);
         nonOwnerOptions.setVisibility(isOwner ? View.GONE : View.VISIBLE);
         btnToggleResolved.setText(report.isResolved()
@@ -203,29 +243,89 @@ public class ItemDetailsActivity extends AppCompatActivity {
                 : R.string.btn_mark_resolved);
     }
 
-    private void contactReporter() {
+    private void openPhoneDialer() {
         if (currentReport == null) {
+            return;
+        }
+        boolean isOwner = ReportRepository.canModifyReport(currentReport, sessionManager.getUserId());
+        if (!isOwner && !currentReport.isContactVisible()) {
+            FindoraAlertDialog.showInfo(this, getString(R.string.details_section_reporter),
+                    getString(R.string.contact_hidden_notice));
             return;
         }
         String contact = ValidationUtils.safeTrim(currentReport.getReporterContact());
         if (contact.isEmpty()) {
-            FindoraAlertDialog.showInfo(this, getString(R.string.btn_contact_reporter),
+            FindoraAlertDialog.showInfo(this, getString(R.string.btn_call_owner),
                     getString(R.string.dialog_no_contact));
             return;
         }
         Intent intent;
-        if (ValidationUtils.isValidEmail(contact)) {
+        if (ContactUtils.isPhoneNumber(contact)) {
+            // Uses ACTION_DIAL so the user reviews the number inside the phone dialer before calling.
+            intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + contact));
+        } else if (ValidationUtils.isValidEmail(contact)) {
             intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + contact));
             intent.putExtra(Intent.EXTRA_SUBJECT, "Findora: " + currentReport.getTitle());
         } else {
-            intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + contact));
+            FindoraAlertDialog.showInfo(this, getString(R.string.btn_contact_reporter),
+                    "Contact details: " + contact);
+            return;
         }
-        if (intent.resolveActivity(getPackageManager()) != null) {
+        try {
             startActivity(intent);
-        } else {
+        } catch (Exception e) {
             FindoraAlertDialog.showInfo(this, getString(R.string.btn_contact_reporter),
                     "Contact details: " + contact);
         }
+    }
+
+    private void openWhatsAppChat() {
+        if (currentReport == null) {
+            return;
+        }
+        boolean isOwner = ReportRepository.canModifyReport(currentReport, sessionManager.getUserId());
+        if (!isOwner && !currentReport.isContactVisible()) {
+            FindoraAlertDialog.showInfo(this, getString(R.string.details_section_reporter),
+                    getString(R.string.contact_hidden_notice));
+            return;
+        }
+        String url = ContactUtils.buildWhatsAppUrl(currentReport.getReporterContact(), currentReport.getTitle());
+        if (url.isEmpty()) {
+            FindoraAlertDialog.showInfo(this, getString(R.string.btn_whatsapp_owner),
+                    getString(R.string.dialog_no_contact));
+            return;
+        }
+        Intent waIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        try {
+            startActivity(waIntent);
+        } catch (Exception e) {
+            FindoraAlertDialog.showWarning(this, getString(R.string.btn_whatsapp_owner),
+                    getString(R.string.dialog_whatsapp_missing));
+        }
+    }
+
+    private void toggleContactVisibility() {
+        if (currentReport == null) {
+            return;
+        }
+        boolean updatedPermission = !currentReport.isContactVisible();
+        currentReport.setContactVisible(updatedPermission);
+        String userId = sessionManager.getUserId();
+        executor.execute(() -> {
+            OperationResult<ItemReport> result = reportRepository.updateReport(currentReport, userId);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (result.isSuccess()) {
+                    bindReport(currentReport);
+                    setResult(RESULT_OK);
+                } else {
+                    currentReport.setContactVisible(!updatedPermission);
+                    FindoraAlertDialog.showWarning(this, getString(R.string.details_section_options), result.getMessage());
+                }
+            });
+        });
     }
 
     private void shareReport() {

@@ -37,6 +37,7 @@ import com.findora.app.util.ImageUtils;
 import com.findora.app.util.SessionManager;
 import com.findora.app.util.ValidationUtils;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -79,6 +80,7 @@ public class ReportItemActivity extends AppCompatActivity {
 
     private ImageView ivPhotoPreview;
     private View btnRemovePhoto;
+    private MaterialSwitch swShareContact;
     private FindoraLoadingDialog loadingDialog;
 
     private SessionManager sessionManager;
@@ -146,6 +148,7 @@ public class ReportItemActivity extends AppCompatActivity {
 
         ivPhotoPreview = findViewById(R.id.ivPhotoPreview);
         btnRemovePhoto = findViewById(R.id.btnRemovePhoto);
+        swShareContact = findViewById(R.id.swShareContact);
 
         clearErrorOnType(etItemTitle, tilItemTitle);
         clearErrorOnType(etDescription, tilDescription);
@@ -305,6 +308,7 @@ public class ReportItemActivity extends AppCompatActivity {
                 now,
                 rewardNote
         );
+        report.setContactVisible(swShareContact != null && swShareContact.isChecked());
 
         if (selectedBitmap != null && storageManager.isUsingFirebase()) {
             storageManager.uploadReportImage(reportId, selectedBitmap, uploadResult -> {
