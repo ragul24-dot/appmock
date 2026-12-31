@@ -488,6 +488,15 @@
                         android:visibility="gone">
 
                         <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnEditOwnReport"
+                            style="@style/Widget.Findora.Button.Primary"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="10dp"
+                            android:text="@string/btn_edit_report"
+                            app:icon="@drawable/ic_edit" />
+
+                        <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnToggleContactVisibility"
                             style="@style/Widget.Findora.Button.Outlined"
                             android:layout_width="match_parent"

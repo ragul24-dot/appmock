@@ -53,11 +53,14 @@ import java.util.concurrent.Executors;
 public class ReportItemActivity extends AppCompatActivity {
 
     public static final String EXTRA_REPORT_TYPE = "extra_report_type";
+    public static final String EXTRA_EDIT_REPORT_ID = "extra_edit_report_id";
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final List<Category> categories = Category.getDefaultCategories();
 
     private String reportType = ItemReport.TYPE_LOST;
+    private String editReportId;
+    private ItemReport existingReport;
     private Category selectedCategory;
     private long selectedDateMillis = System.currentTimeMillis();
     private Bitmap selectedBitmap;
@@ -109,6 +112,7 @@ public class ReportItemActivity extends AppCompatActivity {
         if (ItemReport.TYPE_FOUND.equalsIgnoreCase(passedType)) {
             reportType = ItemReport.TYPE_FOUND;
         }
+        editReportId = getIntent().getStringExtra(EXTRA_EDIT_REPORT_ID);
 
         sessionManager = new SessionManager(getApplicationContext());
         reportRepository = new ReportRepository(getApplicationContext());
@@ -121,7 +125,11 @@ public class ReportItemActivity extends AppCompatActivity {
         configureForReportType();
         setupCategoryDropdown();
         setupDatePicker();
-        prefillContact();
+        if (ValidationUtils.isNotEmpty(editReportId)) {
+            loadReportForEditing();
+        } else {
+            prefillContact();
+        }
 
         findViewById(R.id.btnReportBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnChoosePhoto).setOnClickListener(v -> pickImageLauncher.launch("image/*"));
@@ -161,20 +169,21 @@ public class ReportItemActivity extends AppCompatActivity {
         TextView headerSubtitle = findViewById(R.id.tvReportHeaderSubtitle);
         MaterialButton submitBtn = findViewById(R.id.btnSubmitReport);
 
+        boolean isEdit = ValidationUtils.isNotEmpty(editReportId);
         if (ItemReport.TYPE_FOUND.equals(reportType)) {
-            headerTitle.setText(R.string.report_found_title);
-            headerSubtitle.setText(R.string.report_found_subtitle);
+            headerTitle.setText(isEdit ? R.string.report_edit_found_title : R.string.report_found_title);
+            headerSubtitle.setText(isEdit ? R.string.report_edit_subtitle : R.string.report_found_subtitle);
             tilDate.setHint(getString(R.string.label_date_found));
             tilItemTitle.setStartIconDrawable(R.drawable.ic_found_item);
             tilRewardNote.setVisibility(View.GONE);
-            submitBtn.setText(R.string.btn_submit_found);
+            submitBtn.setText(isEdit ? R.string.btn_save_changes : R.string.btn_submit_found);
         } else {
-            headerTitle.setText(R.string.report_lost_title);
-            headerSubtitle.setText(R.string.report_lost_subtitle);
+            headerTitle.setText(isEdit ? R.string.report_edit_lost_title : R.string.report_lost_title);
+            headerSubtitle.setText(isEdit ? R.string.report_edit_subtitle : R.string.report_lost_subtitle);
             tilDate.setHint(getString(R.string.label_date_lost));
             tilItemTitle.setStartIconDrawable(R.drawable.ic_lost_item);
             tilRewardNote.setVisibility(View.VISIBLE);
-            submitBtn.setText(R.string.btn_submit_lost);
+            submitBtn.setText(isEdit ? R.string.btn_save_changes : R.string.btn_submit_lost);
         }
     }
 
@@ -210,6 +219,68 @@ public class ReportItemActivity extends AppCompatActivity {
             );
             dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
             dialog.show();
+        });
+    }
+
+    private void loadReportForEditing() {
+        String currentUserId = sessionManager.getUserId();
+        executor.execute(() -> {
+            OperationResult<ItemReport> result = reportRepository.getReportById(reportType, editReportId);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (!result.isSuccess() || result.getData() == null) {
+                    FindoraAlertDialog.showWarning(this, getString(R.string.dialog_report_failed_title),
+                            ReportRepository.ERR_NOT_FOUND);
+                    finish();
+                    return;
+                }
+                ItemReport loaded = result.getData();
+                if (!ReportRepository.canModifyReport(loaded, currentUserId)) {
+                    new FindoraAlertDialog.Builder(this)
+                            .setTitle(getString(R.string.dialog_report_failed_title))
+                            .setMessage(ReportRepository.ERR_EDIT_UNAUTHORIZED)
+                            .setPositiveButton(getString(R.string.dialog_ok), this::finish)
+                            .setCancelable(false)
+                            .show();
+                    return;
+                }
+                existingReport = loaded;
+                etItemTitle.setText(loaded.getTitle());
+                etDescription.setText(loaded.getDescription());
+                etLocation.setText(loaded.getLocation());
+                etContact.setText(loaded.getReporterContact());
+                etRewardNote.setText(loaded.getRewardNote());
+                if (swShareContact != null) {
+                    swShareContact.setChecked(loaded.isContactVisible());
+                }
+                if (loaded.getEventDateMillis() > 0L) {
+                    selectedDateMillis = loaded.getEventDateMillis();
+                    etDate.setText(DateUtils.formatDate(selectedDateMillis));
+                }
+                for (Category cat : categories) {
+                    if (cat.getCategoryId().equalsIgnoreCase(loaded.getCategoryId())) {
+                        selectedCategory = cat;
+                        actvCategory.setText(cat.getName(), false);
+                        break;
+                    }
+                }
+                String img = loaded.getImageUrl();
+                if (ValidationUtils.isNotEmpty(img) && !img.startsWith("http")) {
+                    executor.execute(() -> {
+                        Bitmap decoded = ImageUtils.base64ToBitmap(img);
+                        runOnUiThread(() -> {
+                            if (!isFinishing() && !isDestroyed() && decoded != null) {
+                                selectedBitmap = decoded;
+                                ivPhotoPreview.setImageBitmap(decoded);
+                                ivPhotoPreview.setVisibility(View.VISIBLE);
+                                btnRemovePhoto.setVisibility(View.VISIBLE);
+                            }
+                        });
+                    });
+                }
+            });
         });
     }
 
@@ -283,8 +354,9 @@ public class ReportItemActivity extends AppCompatActivity {
         String userId = sessionManager.getUserId();
         String userName = sessionManager.getUserName();
         long now = System.currentTimeMillis();
+        boolean isEdit = existingReport != null;
         String prefix = ItemReport.TYPE_FOUND.equals(reportType) ? "found_" : "lost_";
-        String reportId = prefix + UUID.randomUUID().toString().substring(0, 8);
+        String reportId = isEdit ? existingReport.getReportId() : prefix + UUID.randomUUID().toString().substring(0, 8);
 
         loadingDialog.show(getString(R.string.loading_saving_report));
 
@@ -296,15 +368,15 @@ public class ReportItemActivity extends AppCompatActivity {
                 title,
                 description,
                 reportType,
-                ItemReport.STATUS_OPEN,
+                isEdit ? existingReport.getStatus() : ItemReport.STATUS_OPEN,
                 selectedCategory.getCategoryId(),
                 selectedCategory.getName(),
                 location,
-                0.0,
-                0.0,
-                "",
+                isEdit ? existingReport.getLatitude() : 0.0,
+                isEdit ? existingReport.getLongitude() : 0.0,
+                isEdit ? existingReport.getImageUrl() : "",
                 selectedDateMillis,
-                now,
+                isEdit ? existingReport.getCreatedAt() : now,
                 now,
                 rewardNote
         );
@@ -315,38 +387,44 @@ public class ReportItemActivity extends AppCompatActivity {
                 if (uploadResult.isSuccess() && uploadResult.getData() != null) {
                     report.setImageUrl(uploadResult.getData());
                 }
-                persistReport(report, userId);
+                persistReport(report, userId, isEdit);
             });
         } else {
             executor.execute(() -> {
                 if (selectedBitmap != null) {
                     report.setImageUrl(ImageUtils.bitmapToBase64(selectedBitmap));
+                } else if (isEdit && ivPhotoPreview.getVisibility() != View.VISIBLE) {
+                    report.setImageUrl("");
                 }
-                persistReport(report, userId);
+                persistReport(report, userId, isEdit);
             });
         }
     }
 
-    private void persistReport(ItemReport report, String userId) {
+    private void persistReport(ItemReport report, String userId, boolean isEdit) {
         executor.execute(() -> {
-            OperationResult<ItemReport> result = reportRepository.addReport(report, userId);
+            OperationResult<ItemReport> result = isEdit
+                    ? reportRepository.updateReport(report, userId)
+                    : reportRepository.addReport(report, userId);
             if (result.isSuccess() && result.getData() != null) {
                 ItemReport saved = result.getData();
-                dao.insertNotification(new Notification(
-                        "notif_" + UUID.randomUUID().toString().substring(0, 8),
-                        userId,
-                        saved.getReportId(),
-                        saved.isLost() ? "Lost Report Posted" : "Found Report Posted",
-                        "Your report \"" + saved.getTitle() + "\" is now live.",
-                        Notification.TYPE_STATUS_UPDATE,
-                        false,
-                        System.currentTimeMillis()
-                ));
-                notifyPossibleMatches(saved);
+                if (!isEdit) {
+                    dao.insertNotification(new Notification(
+                            "notif_" + UUID.randomUUID().toString().substring(0, 8),
+                            userId,
+                            saved.getReportId(),
+                            saved.isLost() ? "Lost Report Posted" : "Found Report Posted",
+                            "Your report \"" + saved.getTitle() + "\" is now live.",
+                            Notification.TYPE_STATUS_UPDATE,
+                            false,
+                            System.currentTimeMillis()
+                    ));
+                    notifyPossibleMatches(saved);
+                }
                 firestoreManager.syncReport(saved, syncRes ->
-                        runOnUiThread(() -> onSaveComplete(result)));
+                        runOnUiThread(() -> onSaveComplete(result, isEdit)));
             } else {
-                runOnUiThread(() -> onSaveComplete(result));
+                runOnUiThread(() -> onSaveComplete(result, isEdit));
             }
         });
     }
@@ -371,7 +449,7 @@ public class ReportItemActivity extends AppCompatActivity {
         }
     }
 
-    private void onSaveComplete(OperationResult<ItemReport> result) {
+    private void onSaveComplete(OperationResult<ItemReport> result, boolean isEdit) {
         if (isFinishing() || isDestroyed()) {
             return;
         }
@@ -379,7 +457,7 @@ public class ReportItemActivity extends AppCompatActivity {
         if (result.isSuccess()) {
             setResult(RESULT_OK);
             new FindoraAlertDialog.Builder(this)
-                    .setTitle(getString(R.string.dialog_report_saved_title))
+                    .setTitle(getString(isEdit ? R.string.dialog_report_updated_title : R.string.dialog_report_saved_title))
                     .setMessage(result.getMessage())
                     .setIcon(R.drawable.ic_check_circle, R.color.findora_success, R.drawable.bg_icon_circle_blue)
                     .setPositiveButton(getString(R.string.dialog_ok), this::finish)

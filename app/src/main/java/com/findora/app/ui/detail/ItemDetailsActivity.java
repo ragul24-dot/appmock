@@ -1,5 +1,6 @@
 package com.findora.app.ui.detail;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -9,6 +10,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -23,6 +26,7 @@ import com.findora.app.data.repository.ReportRepository;
 import com.findora.app.model.ItemReport;
 import com.findora.app.model.Notification;
 import com.findora.app.ui.common.FindoraAlertDialog;
+import com.findora.app.ui.report.ReportItemActivity;
 import com.findora.app.util.ContactUtils;
 import com.findora.app.util.DateUtils;
 import com.findora.app.util.ImageUtils;
@@ -76,6 +80,14 @@ public class ItemDetailsActivity extends AppCompatActivity {
     private MaterialButton btnWhatsAppOwner;
     private MaterialButton btnToggleContactVisibility;
     private MaterialButton btnToggleResolved;
+
+    private final ActivityResultLauncher<Intent> editLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == Activity.RESULT_OK) {
+                    setResult(RESULT_OK);
+                    loadReport();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -132,6 +144,7 @@ public class ItemDetailsActivity extends AppCompatActivity {
         btnCallOwner.setOnClickListener(v -> openPhoneDialer());
         btnWhatsAppOwner.setOnClickListener(v -> openWhatsAppChat());
         btnToggleContactVisibility.setOnClickListener(v -> toggleContactVisibility());
+        findViewById(R.id.btnEditOwnReport).setOnClickListener(v -> openEditReport());
         findViewById(R.id.btnClaimItem).setOnClickListener(v -> confirmClaimNotification());
         findViewById(R.id.btnFlagReport).setOnClickListener(v -> confirmFlagReport());
         btnToggleResolved.setOnClickListener(v -> toggleResolvedStatus());
@@ -302,6 +315,16 @@ public class ItemDetailsActivity extends AppCompatActivity {
             FindoraAlertDialog.showWarning(this, getString(R.string.btn_whatsapp_owner),
                     getString(R.string.dialog_whatsapp_missing));
         }
+    }
+
+    private void openEditReport() {
+        if (currentReport == null) {
+            return;
+        }
+        Intent intent = new Intent(this, ReportItemActivity.class);
+        intent.putExtra(ReportItemActivity.EXTRA_REPORT_TYPE, currentReport.getType());
+        intent.putExtra(ReportItemActivity.EXTRA_EDIT_REPORT_ID, currentReport.getReportId());
+        editLauncher.launch(intent);
     }
 
     private void toggleContactVisibility() {

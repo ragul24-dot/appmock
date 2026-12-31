@@ -217,4 +217,18 @@
     <string name="btn_toggle_contact_show">Share My Contact</string>
     <string name="btn_toggle_contact_hide">Hide My Contact</string>
     <string name="dialog_whatsapp_missing">Could not open WhatsApp on this device.</string>
+
+    <!-- My Reports & Edit Mode -->
+    <string name="report_edit_lost_title">Edit Lost Report</string>
+    <string name="report_edit_found_title">Edit Found Report</string>
+    <string name="report_edit_subtitle">Update details for your report. Changes save immediately.</string>
+    <string name="btn_save_changes">Save Changes</string>
+    <string name="btn_edit_short">Edit</string>
+    <string name="btn_resolve_short">Resolve</string>
+    <string name="btn_reopen_short">Reopen</string>
+    <string name="btn_delete_short">Delete</string>
+    <string name="btn_edit_report">Edit Report</string>
+    <string name="chip_resolved">Resolved</string>
+    <string name="stat_resolved">Resolved</string>
+    <string name="dialog_report_updated_title">Report Updated</string>
 </resources>
