@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="findora_primary">#1E6F7A</color>
+    <color name="findora_on_primary">#FFFFFF</color>
+    <color name="findora_secondary">#4A6368</color>
+    <color name="findora_background">#F6FAFA</color>
+    <color name="findora_surface">#FFFFFF</color>
+    <color name="findora_on_surface">#171D1E</color>
+    <color name="findora_on_surface_variant">#3F484A</color>
+    <color name="ic_launcher_background">#1E6F7A</color>
+</resources>

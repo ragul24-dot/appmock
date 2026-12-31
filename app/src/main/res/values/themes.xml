@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Base.Theme.Findora" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/findora_primary</item>
+        <item name="colorOnPrimary">@color/findora_on_primary</item>
+        <item name="colorSecondary">@color/findora_secondary</item>
+        <item name="android:colorBackground">@color/findora_background</item>
+    </style>
+
+    <style name="Theme.Findora" parent="Base.Theme.Findora" />
+</resources>
