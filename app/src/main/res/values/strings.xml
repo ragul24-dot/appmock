@@ -76,4 +76,22 @@
     <string name="dialog_forgot_firebase_message">If an account exists for %1$s, a password reset link will be sent to that email.</string>
     <string name="register_placeholder_title">Create Account</string>
     <string name="register_placeholder_subtitle">Registration screen coming next.</string>
+
+    <!-- Registration Screen -->
+    <string name="register_header_title">Create Account</string>
+    <string name="register_header_subtitle">Join Findora to report lost items and help reunite found belongings.</string>
+    <string name="label_full_name">Full name</string>
+    <string name="label_phone">Phone number</string>
+    <string name="label_confirm_password">Confirm password</string>
+    <string name="btn_register">Create Account</string>
+    <string name="register_have_account">Already have an account?</string>
+    <string name="btn_go_to_login">Sign In</string>
+    <string name="err_name_required">Please enter your full name.</string>
+    <string name="err_name_short">Name must be at least 2 characters.</string>
+    <string name="err_phone_required">Please enter your phone number.</string>
+    <string name="err_phone_invalid">Please enter a valid phone number.</string>
+    <string name="err_confirm_password_mismatch">Passwords do not match.</string>
+    <string name="loading_creating_account">Creating your account...</string>
+    <string name="dialog_register_failed">Registration Failed</string>
+    <string name="cd_back_button">Navigate back</string>
 </resources>
