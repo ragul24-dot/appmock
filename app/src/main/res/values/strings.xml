@@ -44,4 +44,12 @@
     <string name="empty_action">Clear Search</string>
     <string name="cd_dialog_icon">Dialog icon</string>
     <string name="cd_empty_icon">Empty state icon</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_tagline">Lost Something? Find it Here</string>
+    <string name="splash_loading">Preparing your experience...</string>
+    <string name="splash_mode_demo">Offline Demo Mode</string>
+    <string name="splash_mode_cloud">Cloud Connected</string>
+    <string name="login_placeholder_title">Sign in to Findora</string>
+    <string name="login_placeholder_subtitle">Authentication screen coming next.</string>
 </resources>
