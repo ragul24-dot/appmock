@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Magnifying ring in pure white -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21,6C12.72,6 6,12.72 6,21c0,8.28 6.72,15 15,15 3.31,0 6.37,-1.08 8.85,-2.9l8.53,8.52c0.78,0.78 2.05,0.78 2.83,0l0.41,-0.41c0.78,-0.78 0.78,-2.05 0,-2.83l-8.52,-8.53C34.92,27.37 36,24.31 36,21 36,12.72 29.28,6 21,6zM21,31c-5.52,0 -10,-4.48 -10,-10s4.48,-10 10,-10 10,4.48 10,10 -4.48,10 -10,10z" />
+    <!-- Location pin inside lens in light blue -->
+    <path
+        android:fillColor="#4FC3F7"
+        android:pathData="M21,13.5c-3.31,0 -6,2.69 -6,6 0,4.2 6,9.5 6,9.5s6,-5.3 6,-9.5c0,-3.31 -2.69,-6 -6,-6z" />
+    <!-- Inner pin dot in pure white -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21,17a2.5,2.5 0 1,0 0,5 2.5,2.5 0 0,0 0,-5z" />
+</vector>

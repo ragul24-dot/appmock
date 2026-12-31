@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Base Deep Purple to Light Blue Gradient -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:centerColor="#4A148C"
+                android:endColor="#0288D1"
+                android:startColor="#2E0854"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <!-- Soft top-right ambient glow -->
+    <item
+        android:gravity="top|end"
+        android:right="-90dp"
+        android:top="-90dp">
+        <shape android:shape="oval">
+            <size
+                android:width="260dp"
+                android:height="260dp" />
+            <solid android:color="#224FC3F7" />
+        </shape>
+    </item>
+
+    <!-- Soft bottom-left ambient glow -->
+    <item
+        android:bottom="-110dp"
+        android:gravity="bottom|start"
+        android:left="-90dp">
+        <shape android:shape="oval">
+            <size
+                android:width="280dp"
+                android:height="280dp" />
+            <solid android:color="#1AFFFFFF" />
+        </shape>
+    </item>
+</layer-list>

@@ -19,4 +19,11 @@
     </style>
 
     <style name="Theme.Findora" parent="Base.Theme.Findora" />
+
+    <style name="Theme.Findora.Splash" parent="Theme.Findora">
+        <item name="android:windowBackground">@drawable/splash_screen</item>
+        <item name="android:statusBarColor">@color/findora_primary_dark</item>
+        <item name="android:navigationBarColor">@color/findora_accent_blue_strong</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>
