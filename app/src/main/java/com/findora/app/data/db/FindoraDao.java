@@ -112,6 +112,24 @@ public final class FindoraDao {
         return db.insertWithOnConflict(table, null, toItemValues(report), SQLiteDatabase.CONFLICT_REPLACE);
     }
 
+    @Nullable
+    public ItemReport getItemReportById(@NonNull String type, @NonNull String reportId) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String table = tableForType(type);
+        try (Cursor cursor = db.query(
+                table,
+                null,
+                ItemColumns.COL_REPORT_ID + " = ?",
+                new String[]{reportId},
+                null, null, null, "1"
+        )) {
+            if (cursor.moveToFirst()) {
+                return readItem(cursor, type);
+            }
+            return null;
+        }
+    }
+
     @NonNull
     public List<ItemReport> getLostItems() {
         return getItemsFromTable(LostItemsTable.TABLE_NAME, ItemReport.TYPE_LOST);
@@ -120,6 +138,44 @@ public final class FindoraDao {
     @NonNull
     public List<ItemReport> getFoundItems() {
         return getItemsFromTable(FoundItemsTable.TABLE_NAME, ItemReport.TYPE_FOUND);
+    }
+
+    @NonNull
+    public List<ItemReport> getAllItems() {
+        List<ItemReport> all = new ArrayList<>();
+        all.addAll(getLostItems());
+        all.addAll(getFoundItems());
+        all.sort((a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
+        return all;
+    }
+
+    @NonNull
+    public List<ItemReport> getItemsByUser(@NonNull String userId) {
+        List<ItemReport> all = new ArrayList<>();
+        all.addAll(getItemsByUserFromTable(LostItemsTable.TABLE_NAME, ItemReport.TYPE_LOST, userId));
+        all.addAll(getItemsByUserFromTable(FoundItemsTable.TABLE_NAME, ItemReport.TYPE_FOUND, userId));
+        all.sort((a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
+        return all;
+    }
+
+    @NonNull
+    public List<ItemReport> getItemsByCategory(@NonNull String type, @NonNull String categoryId) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        String table = tableForType(type);
+        List<ItemReport> list = new ArrayList<>();
+        try (Cursor cursor = db.query(
+                table,
+                null,
+                ItemColumns.COL_CATEGORY_ID + " = ?",
+                new String[]{categoryId},
+                null, null,
+                ItemColumns.COL_CREATED_AT + " DESC"
+        )) {
+            while (cursor.moveToNext()) {
+                list.add(readItem(cursor, type));
+            }
+        }
+        return list;
     }
 
     @NonNull
@@ -146,7 +202,43 @@ public final class FindoraDao {
         return results;
     }
 
-    public int updateItemStatus(@NonNull String type, @NonNull String reportId, @NonNull String status) {
+    /**
+     * Updates a report only when owned by requestingUserId.
+     * Returns 1 if updated, 0 if missing or not owned by requestingUserId.
+     */
+    public int updateItemReport(@NonNull ItemReport report, @NonNull String requestingUserId) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(ItemColumns.COL_TITLE, report.getTitle());
+        values.put(ItemColumns.COL_DESCRIPTION, report.getDescription());
+        values.put(ItemColumns.COL_STATUS, report.getStatus());
+        values.put(ItemColumns.COL_CATEGORY_ID, report.getCategoryId());
+        values.put(ItemColumns.COL_CATEGORY_NAME, report.getCategoryName());
+        values.put(ItemColumns.COL_LOCATION, report.getLocation());
+        values.put(ItemColumns.COL_LATITUDE, report.getLatitude());
+        values.put(ItemColumns.COL_LONGITUDE, report.getLongitude());
+        values.put(ItemColumns.COL_IMAGE_URL, report.getImageUrl());
+        values.put(ItemColumns.COL_EVENT_DATE_MILLIS, report.getEventDateMillis());
+        values.put(ItemColumns.COL_UPDATED_AT, System.currentTimeMillis());
+        values.put(ItemColumns.COL_REWARD_NOTE, report.getRewardNote());
+
+        return db.update(
+                tableForType(report.getType()),
+                values,
+                ItemColumns.COL_REPORT_ID + " = ? AND " + ItemColumns.COL_USER_ID + " = ?",
+                new String[]{report.getReportId(), requestingUserId}
+        );
+    }
+
+    /**
+     * Updates report status only when owned by requestingUserId.
+     */
+    public int updateItemStatus(
+            @NonNull String type,
+            @NonNull String reportId,
+            @NonNull String status,
+            @NonNull String requestingUserId
+    ) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(ItemColumns.COL_STATUS, status);
@@ -154,17 +246,25 @@ public final class FindoraDao {
         return db.update(
                 tableForType(type),
                 values,
-                ItemColumns.COL_REPORT_ID + " = ?",
-                new String[]{reportId}
+                ItemColumns.COL_REPORT_ID + " = ? AND " + ItemColumns.COL_USER_ID + " = ?",
+                new String[]{reportId, requestingUserId}
         );
     }
 
-    public int deleteItemReport(@NonNull String type, @NonNull String reportId) {
+    /**
+     * Deletes a report only when owned by requestingUserId.
+     * Returns 1 if deleted, 0 if missing or not owned by requestingUserId.
+     */
+    public int deleteItemReport(
+            @NonNull String type,
+            @NonNull String reportId,
+            @NonNull String requestingUserId
+    ) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         return db.delete(
                 tableForType(type),
-                ItemColumns.COL_REPORT_ID + " = ?",
-                new String[]{reportId}
+                ItemColumns.COL_REPORT_ID + " = ? AND " + ItemColumns.COL_USER_ID + " = ?",
+                new String[]{reportId, requestingUserId}
         );
     }
 
@@ -242,6 +342,24 @@ public final class FindoraDao {
         try (Cursor cursor = db.query(
                 tableName,
                 null, null, null, null, null,
+                ItemColumns.COL_CREATED_AT + " DESC"
+        )) {
+            while (cursor.moveToNext()) {
+                list.add(readItem(cursor, type));
+            }
+        }
+        return list;
+    }
+
+    private List<ItemReport> getItemsByUserFromTable(String tableName, String type, String userId) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        List<ItemReport> list = new ArrayList<>();
+        try (Cursor cursor = db.query(
+                tableName,
+                null,
+                ItemColumns.COL_USER_ID + " = ?",
+                new String[]{userId},
+                null, null,
                 ItemColumns.COL_CREATED_AT + " DESC"
         )) {
             while (cursor.moveToNext()) {
