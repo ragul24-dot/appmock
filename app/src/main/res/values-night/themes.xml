@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Base.Theme.Findora" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/findora_primary</item>
-        <item name="colorOnPrimary">@color/findora_on_primary</item>
-        <item name="colorSecondary">@color/findora_secondary</item>
+        <item name="colorPrimary">@color/findora_accent_blue</item>
+        <item name="colorOnPrimary">@color/findora_primary_dark</item>
+        <item name="colorPrimaryContainer">@color/findora_primary</item>
+        <item name="colorOnPrimaryContainer">@color/findora_white</item>
+        <item name="colorSecondary">@color/findora_accent_blue</item>
+        <item name="colorOnSecondary">@color/findora_primary_dark</item>
+        <item name="colorSecondaryContainer">@color/findora_dark_surface</item>
+        <item name="colorOnSecondaryContainer">@color/findora_blue_soft</item>
+        <item name="android:colorBackground">@color/findora_dark_background</item>
+        <item name="colorSurface">@color/findora_dark_surface</item>
+        <item name="colorOnSurface">@color/findora_dark_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/findora_dark_on_surface_variant</item>
+        <item name="colorOutline">@color/findora_dark_border</item>
+        <item name="android:statusBarColor">@color/findora_dark_background</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

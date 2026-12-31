@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reusable Rounded Card -->
+    <style name="Widget.Findora.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">@dimen/radius_lg</item>
+        <item name="cardElevation">@dimen/card_elevation</item>
+        <item name="cardBackgroundColor">@color/findora_surface</item>
+        <item name="strokeColor">@color/findora_surface_border</item>
+        <item name="strokeWidth">@dimen/card_stroke_width</item>
+        <item name="contentPadding">@dimen/space_md</item>
+    </style>
+
+    <!-- Primary Deep Purple Button -->
+    <style name="Widget.Findora.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="backgroundTint">@color/findora_primary</item>
+        <item name="android:textColor">@color/findora_white</item>
+        <item name="iconTint">@color/findora_white</item>
+        <item name="iconPadding">8dp</item>
+        <item name="rippleColor">@color/findora_accent_blue</item>
+    </style>
+
+    <!-- Secondary Light Blue Tonal Button -->
+    <style name="Widget.Findora.Button.BlueTonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="backgroundTint">@color/findora_blue_soft</item>
+        <item name="android:textColor">@color/findora_on_blue_soft</item>
+        <item name="iconTint">@color/findora_accent_blue_strong</item>
+        <item name="iconPadding">8dp</item>
+    </style>
+
+    <!-- Outlined Deep Purple Button -->
+    <style name="Widget.Findora.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">@dimen/radius_md</item>
+        <item name="strokeColor">@color/findora_primary</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="android:textColor">@color/findora_primary</item>
+        <item name="iconTint">@color/findora_primary</item>
+        <item name="iconPadding">8dp</item>
+    </style>
+
+    <!-- Typography Helpers -->
+    <style name="TextAppearance.Findora.Display" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">@dimen/text_display</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/findora_on_surface</item>
+    </style>
+
+    <style name="TextAppearance.Findora.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/findora_on_surface</item>
+    </style>
+
+    <style name="TextAppearance.Findora.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">@color/findora_on_surface_variant</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+</resources>

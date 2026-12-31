@@ -1,11 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="findora_primary">#1E6F7A</color>
+    <!-- Brand: Deep Purple -->
+    <color name="findora_primary">#4A148C</color>
+    <color name="findora_primary_variant">#6A1B9A</color>
+    <color name="findora_primary_dark">#2E0854</color>
+    <color name="findora_primary_soft">#EDE7F6</color>
     <color name="findora_on_primary">#FFFFFF</color>
-    <color name="findora_secondary">#4A6368</color>
-    <color name="findora_background">#F6FAFA</color>
+
+    <!-- Accent: Light Blue -->
+    <color name="findora_accent_blue">#4FC3F7</color>
+    <color name="findora_accent_blue_strong">#0288D1</color>
+    <color name="findora_blue_soft">#E1F5FE</color>
+    <color name="findora_on_blue_soft">#01579B</color>
+
+    <!-- Neutrals: White & Clean Surfaces -->
+    <color name="findora_white">#FFFFFF</color>
+    <color name="findora_background">#F4F6FC</color>
     <color name="findora_surface">#FFFFFF</color>
-    <color name="findora_on_surface">#171D1E</color>
-    <color name="findora_on_surface_variant">#3F484A</color>
-    <color name="ic_launcher_background">#1E6F7A</color>
+    <color name="findora_surface_border">#E3E8F5</color>
+    <color name="findora_on_surface">#1B1628</color>
+    <color name="findora_on_surface_variant">#5A5570</color>
+    <color name="findora_hint">#8E8AA3</color>
+
+    <!-- Dark Mode Surfaces -->
+    <color name="findora_dark_background">#120D1F</color>
+    <color name="findora_dark_surface">#1D1630</color>
+    <color name="findora_dark_border">#32284D</color>
+    <color name="findora_dark_on_surface">#F3F0FA</color>
+    <color name="findora_dark_on_surface_variant">#C4BED6</color>
+
+    <!-- Status Colors -->
+    <color name="findora_success">#1E8E5A</color>
+    <color name="findora_success_soft">#E6F4EC</color>
+    <color name="findora_warning">#D97706</color>
+    <color name="findora_warning_soft">#FEF3C7</color>
+
+    <!-- Launcher Icon -->
+    <color name="ic_launcher_background">#4A148C</color>
 </resources>

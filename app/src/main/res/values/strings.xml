@@ -1,5 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Findora</string>
-    <string name="welcome_subtitle">Welcome to Findora</string>
+    <string name="app_tagline">Smart discovery, made simple</string>
+    <string name="hero_badge">CLEAN &amp; MODERN</string>
+    <string name="hero_title">Find what matters in seconds</string>
+    <string name="hero_subtitle">Browse, post, and connect effortlessly with a crisp mobile-first experience.</string>
+    <string name="btn_explore">Explore Now</string>
+    <string name="btn_post">Quick Post</string>
+    <string name="section_quick_actions">Quick Actions</string>
+    <string name="card_search_title">Discover</string>
+    <string name="card_search_desc">Search items and updates around you</string>
+    <string name="card_location_title">Nearby</string>
+    <string name="card_location_desc">Filter matches by your location</string>
+    <string name="card_saved_title">Saved</string>
+    <string name="card_saved_desc">Keep track of important picks</string>
+    <string name="card_profile_title">Profile</string>
+    <string name="card_profile_desc">Manage your account and preferences</string>
+    <string name="cd_search_icon">Search icon</string>
+    <string name="cd_location_icon">Location icon</string>
+    <string name="cd_saved_icon">Saved icon</string>
+    <string name="cd_profile_icon">Profile icon</string>
+    <string name="cd_app_logo">Findora logo</string>
+    <string name="section_theme_info">Findora Design System</string>
+    <string name="theme_info_body">Built with deep purple, crisp white, and light blue accents for clear contrast, rounded cards, and comfortable touch targets across all Android screens.</string>
+    <string name="btn_get_started">Get Started</string>
+    <string name="color_purple_label">Deep Purple</string>
+    <string name="color_white_label">Pure White</string>
+    <string name="color_blue_label">Light Blue</string>
 </resources>

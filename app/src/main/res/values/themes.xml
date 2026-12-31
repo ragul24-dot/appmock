@@ -3,8 +3,19 @@
     <style name="Base.Theme.Findora" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/findora_primary</item>
         <item name="colorOnPrimary">@color/findora_on_primary</item>
-        <item name="colorSecondary">@color/findora_secondary</item>
+        <item name="colorPrimaryContainer">@color/findora_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/findora_primary_dark</item>
+        <item name="colorSecondary">@color/findora_accent_blue_strong</item>
+        <item name="colorOnSecondary">@color/findora_white</item>
+        <item name="colorSecondaryContainer">@color/findora_blue_soft</item>
+        <item name="colorOnSecondaryContainer">@color/findora_on_blue_soft</item>
         <item name="android:colorBackground">@color/findora_background</item>
+        <item name="colorSurface">@color/findora_surface</item>
+        <item name="colorOnSurface">@color/findora_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/findora_on_surface_variant</item>
+        <item name="colorOutline">@color/findora_surface_border</item>
+        <item name="android:statusBarColor">@color/findora_background</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
     <style name="Theme.Findora" parent="Base.Theme.Findora" />
