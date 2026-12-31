@@ -122,4 +122,28 @@
     <string name="home_logout_title">Sign Out</string>
     <string name="home_logout_message">Do you want to sign out of %1$s?</string>
     <string name="btn_sign_out">Sign Out</string>
+
+    <!-- Bottom Navigation & Tabs -->
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_my_reports">My Reports</string>
+    <string name="nav_profile">Profile</string>
+    <string name="explore_title">Explore Reports</string>
+    <string name="explore_subtitle">Browse all lost and found listings</string>
+    <string name="my_reports_title">My Reports</string>
+    <string name="my_reports_subtitle">Manage only the reports you submitted</string>
+    <string name="my_reports_empty_title">No reports submitted yet</string>
+    <string name="my_reports_empty_message">Your lost and found submissions will appear here for easy tracking.</string>
+    <string name="btn_delete_report">Delete Report</string>
+    <string name="dialog_delete_title">Delete This Report?</string>
+    <string name="dialog_delete_message">Are you sure you want to permanently remove \"%1$s\"?</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_subtitle">Account &amp; app status</string>
+    <string name="profile_my_lost">My Lost</string>
+    <string name="profile_my_found">My Found</string>
+    <string name="profile_backend_label">Storage Mode</string>
+    <string name="profile_phone_label">Phone</string>
+    <string name="profile_area_label">Location Area</string>
+    <string name="profile_not_set">Not set</string>
+    <string name="profile_action_my_reports">View My Reports</string>
 </resources>
