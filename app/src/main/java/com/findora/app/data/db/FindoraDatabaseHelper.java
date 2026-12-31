@@ -7,6 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 import androidx.annotation.NonNull;
 
 import com.findora.app.data.db.DatabaseContract.FoundItemsTable;
+import com.findora.app.data.db.DatabaseContract.ListingFlagsTable;
 import com.findora.app.data.db.DatabaseContract.LostItemsTable;
 import com.findora.app.data.db.DatabaseContract.NotificationsTable;
 import com.findora.app.data.db.DatabaseContract.UsersTable;
@@ -62,6 +63,8 @@ public final class FindoraDatabaseHelper extends SQLiteOpenHelper {
 
         db.execSQL(NotificationsTable.SQL_CREATE);
         db.execSQL(NotificationsTable.SQL_INDEX_USER_TIME);
+
+        db.execSQL(ListingFlagsTable.SQL_CREATE);
     }
 
     @Override
@@ -71,6 +74,9 @@ public final class FindoraDatabaseHelper extends SQLiteOpenHelper {
                     " ADD COLUMN " + DatabaseContract.ItemColumns.COL_CONTACT_VISIBLE + " INTEGER NOT NULL DEFAULT 0;");
             db.execSQL("ALTER TABLE " + FoundItemsTable.TABLE_NAME +
                     " ADD COLUMN " + DatabaseContract.ItemColumns.COL_CONTACT_VISIBLE + " INTEGER NOT NULL DEFAULT 0;");
+        }
+        if (oldVersion < 3) {
+            db.execSQL(ListingFlagsTable.SQL_CREATE);
         }
     }
 }

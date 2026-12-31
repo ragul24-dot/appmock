@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 
 import com.findora.app.data.db.DatabaseContract.FoundItemsTable;
 import com.findora.app.data.db.DatabaseContract.ItemColumns;
+import com.findora.app.data.db.DatabaseContract.ListingFlagsTable;
 import com.findora.app.data.db.DatabaseContract.LostItemsTable;
 import com.findora.app.data.db.DatabaseContract.NotificationsTable;
 import com.findora.app.data.db.DatabaseContract.UsersTable;
@@ -315,6 +316,55 @@ public final class FindoraDao {
                 NotificationsTable.COL_NOTIFICATION_ID + " = ?",
                 new String[]{notificationId}
         );
+    }
+
+    public int markAllNotificationsRead(@NonNull String userId) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(NotificationsTable.COL_IS_READ, 1);
+        return db.update(
+                NotificationsTable.TABLE_NAME,
+                values,
+                NotificationsTable.COL_USER_ID + " = ? AND " + NotificationsTable.COL_IS_READ + " = 0",
+                new String[]{userId}
+        );
+    }
+
+    // ---- Safety Listing Flags ----
+
+    public boolean hasUserFlaggedReport(@NonNull String reportId, @NonNull String reporterUserId) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor cursor = db.query(
+                ListingFlagsTable.TABLE_NAME,
+                new String[]{ListingFlagsTable.COL_FLAG_ID},
+                ListingFlagsTable.COL_REPORT_ID + " = ? AND " +
+                        ListingFlagsTable.COL_REPORTER_USER_ID + " = ?",
+                new String[]{reportId, reporterUserId},
+                null, null, null, "1"
+        )) {
+            return cursor.moveToFirst();
+        }
+    }
+
+    public long insertListingFlag(
+            @NonNull String flagId,
+            @NonNull String reportId,
+            @NonNull String reportType,
+            @NonNull String reporterUserId,
+            @NonNull String reason,
+            @NonNull String details
+    ) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(ListingFlagsTable.COL_FLAG_ID, flagId);
+        values.put(ListingFlagsTable.COL_REPORT_ID, reportId);
+        values.put(ListingFlagsTable.COL_REPORT_TYPE, reportType);
+        values.put(ListingFlagsTable.COL_REPORTER_USER_ID, reporterUserId);
+        values.put(ListingFlagsTable.COL_REASON, reason);
+        values.put(ListingFlagsTable.COL_DETAILS, details);
+        values.put(ListingFlagsTable.COL_CREATED_AT, System.currentTimeMillis());
+        return db.insertWithOnConflict(
+                ListingFlagsTable.TABLE_NAME, null, values, SQLiteDatabase.CONFLICT_IGNORE);
     }
 
     public int getUnreadNotificationCount(@NonNull String userId) {

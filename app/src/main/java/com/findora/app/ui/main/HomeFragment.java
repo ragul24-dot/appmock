@@ -29,6 +29,7 @@ import com.findora.app.model.ItemReport;
 import com.findora.app.ui.common.EmptyStateView;
 import com.findora.app.ui.common.FindoraAlertDialog;
 import com.findora.app.ui.home.ItemReportAdapter;
+import com.findora.app.ui.notifications.NotificationsActivity;
 import com.findora.app.ui.report.ReportFoundActivity;
 import com.findora.app.ui.report.ReportItemActivity;
 import com.findora.app.util.DateUtils;
@@ -79,6 +80,11 @@ public class HomeFragment extends Fragment {
                 if (result.getResultCode() == Activity.RESULT_OK && getActivity() instanceof MainActivity) {
                     ((MainActivity) getActivity()).refreshAllTabs();
                 }
+            });
+
+    private final ActivityResultLauncher<Intent> notificationsLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                refreshData();
             });
 
     @Nullable
@@ -217,11 +223,7 @@ public class HomeFragment extends Fragment {
         });
 
         view.findViewById(R.id.btnNotifications).setOnClickListener(v ->
-                FindoraAlertDialog.showInfo(
-                        requireActivity(),
-                        getString(R.string.cd_notifications),
-                        "Unread alerts: " + tvNotifBadge.getText()
-                ));
+                notificationsLauncher.launch(new Intent(requireContext(), NotificationsActivity.class)));
     }
 
     public void refreshData() {

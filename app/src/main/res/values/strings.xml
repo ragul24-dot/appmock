@@ -251,4 +251,26 @@
     <string name="cd_profile_photo">Profile photo preview</string>
     <string name="loading_saving_profile">Saving profile...</string>
     <string name="helper_email_readonly">Email cannot be changed after sign up.</string>
+
+    <!-- Notifications & Safety -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_subtitle">Matches, claim updates, and safety alerts</string>
+    <string name="btn_mark_all_read">Mark all read</string>
+    <string name="notifications_empty_title">All caught up</string>
+    <string name="notifications_empty_message">Match alerts, claim requests, and status updates will appear here.</string>
+    <string name="notifications_marked_read">All notifications marked as read.</string>
+    <string name="flag_dialog_subtitle">Help keep Findora safe by telling us what looks wrong.</string>
+    <string name="flag_reason_spam">Spam or fake listing</string>
+    <string name="flag_reason_scam">Scam or suspicious contact</string>
+    <string name="flag_reason_inappropriate">Inappropriate or offensive content</string>
+    <string name="flag_reason_misleading">Wrong category or misleading info</string>
+    <string name="flag_reason_duplicate">Duplicate listing</string>
+    <string name="flag_details_hint">Additional details (optional)</string>
+    <string name="btn_submit_flag">Submit Report</string>
+    <string name="flag_err_reason_required">Please select a reason for reporting this listing.</string>
+    <string name="flag_err_already_reported">You have already reported this listing for review.</string>
+    <string name="flag_err_save_failed">Could not submit your safety report. Please try again.</string>
+    <string name="flag_success_message">Report submitted. Thank you for helping keep Findora safe.</string>
+    <string name="flag_success_title">Safety Report Received</string>
+    <string name="flag_error_title">Could Not Report Listing</string>
 </resources>

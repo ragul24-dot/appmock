@@ -6,7 +6,7 @@ package com.findora.app.data.db;
 public final class DatabaseContract {
 
     public static final String DATABASE_NAME = "findora.db";
-    public static final int DATABASE_VERSION = 2;
+    public static final int DATABASE_VERSION = 3;
 
     private DatabaseContract() {
     }
@@ -138,6 +138,32 @@ public final class DatabaseContract {
                         "(" + COL_USER_ID + ", " + COL_CREATED_AT + " DESC);";
 
         private NotificationsTable() {
+        }
+    }
+
+    public static final class ListingFlagsTable {
+        public static final String TABLE_NAME = "listing_flags";
+        public static final String COL_FLAG_ID = "flag_id";
+        public static final String COL_REPORT_ID = "report_id";
+        public static final String COL_REPORT_TYPE = "report_type";
+        public static final String COL_REPORTER_USER_ID = "reporter_user_id";
+        public static final String COL_REASON = "reason";
+        public static final String COL_DETAILS = "details";
+        public static final String COL_CREATED_AT = "created_at";
+
+        public static final String SQL_CREATE =
+                "CREATE TABLE IF NOT EXISTS " + TABLE_NAME + " (" +
+                        COL_FLAG_ID + " TEXT PRIMARY KEY, " +
+                        COL_REPORT_ID + " TEXT NOT NULL, " +
+                        COL_REPORT_TYPE + " TEXT NOT NULL, " +
+                        COL_REPORTER_USER_ID + " TEXT NOT NULL, " +
+                        COL_REASON + " TEXT NOT NULL, " +
+                        COL_DETAILS + " TEXT, " +
+                        COL_CREATED_AT + " INTEGER NOT NULL DEFAULT 0, " +
+                        "UNIQUE(" + COL_REPORT_ID + ", " + COL_REPORTER_USER_ID + ")" +
+                        ");";
+
+        private ListingFlagsTable() {
         }
     }
 

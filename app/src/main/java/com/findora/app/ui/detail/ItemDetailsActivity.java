@@ -1,12 +1,20 @@
 package com.findora.app.ui.detail;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.ImageView;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -26,6 +34,7 @@ import com.findora.app.data.repository.ReportRepository;
 import com.findora.app.model.ItemReport;
 import com.findora.app.model.Notification;
 import com.findora.app.ui.common.FindoraAlertDialog;
+import com.findora.app.ui.common.FindoraInputHelper;
 import com.findora.app.ui.report.ReportItemActivity;
 import com.findora.app.util.ContactUtils;
 import com.findora.app.util.DateUtils;
@@ -33,6 +42,7 @@ import com.findora.app.util.ImageUtils;
 import com.findora.app.util.SessionManager;
 import com.findora.app.util.ValidationUtils;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -403,19 +413,89 @@ public class ItemDetailsActivity extends AppCompatActivity {
         if (currentReport == null) {
             return;
         }
-        new FindoraAlertDialog.Builder(this)
-                .setTitle(getString(R.string.dialog_flag_title))
-                .setMessage(getString(R.string.dialog_flag_message, currentReport.getTitle()))
-                .setIcon(R.drawable.ic_warning, R.color.findora_warning, R.drawable.bg_icon_circle_purple)
-                .setDestructive(true)
-                .setNegativeButton(getString(R.string.dialog_cancel), null)
-                .setPositiveButton(getString(R.string.btn_flag_report), () ->
+        String reporterId = sessionManager.getUserId();
+        if (!ValidationUtils.isNotEmpty(reporterId)) {
+            FindoraAlertDialog.showWarning(this, getString(R.string.flag_error_title),
+                    ReportRepository.ERR_LOGIN_REQUIRED);
+            return;
+        }
+
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        View content = LayoutInflater.from(this).inflate(R.layout.dialog_report_listing, null);
+
+        RadioGroup reasonGroup = content.findViewById(R.id.rgFlagReasons);
+        TextView tvError = content.findViewById(R.id.tvFlagError);
+        TextInputLayout tilDetails = content.findViewById(R.id.tilFlagDetails);
+
+        reasonGroup.setOnCheckedChangeListener((group, checkedId) -> tvError.setVisibility(View.GONE));
+
+        content.findViewById(R.id.btnFlagCancel).setOnClickListener(v -> dialog.dismiss());
+        content.findViewById(R.id.btnFlagSubmit).setOnClickListener(v -> {
+            int checkedId = reasonGroup.getCheckedRadioButtonId();
+            if (checkedId == -1) {
+                tvError.setText(R.string.flag_err_reason_required);
+                tvError.setVisibility(View.VISIBLE);
+                return;
+            }
+            RadioButton selected = content.findViewById(checkedId);
+            String reason = selected.getText().toString();
+            String details = FindoraInputHelper.getTrimmedText(tilDetails);
+            dialog.dismiss();
+
+            executor.execute(() -> {
+                if (dao.hasUserFlaggedReport(currentReport.getReportId(), reporterId)) {
+                    runOnUiThread(() -> FindoraAlertDialog.showWarning(
+                            this,
+                            getString(R.string.flag_error_title),
+                            getString(R.string.flag_err_already_reported)
+                    ));
+                    return;
+                }
+                long rowId = dao.insertListingFlag(
+                        "flag_" + UUID.randomUUID().toString().substring(0, 8),
+                        currentReport.getReportId(),
+                        currentReport.getType(),
+                        reporterId,
+                        reason,
+                        details
+                );
+                if (rowId != -1L) {
+                    dao.insertNotification(new Notification(
+                            "notif_" + UUID.randomUUID().toString().substring(0, 8),
+                            reporterId,
+                            currentReport.getReportId(),
+                            getString(R.string.flag_success_title),
+                            "We received your report for \"" + currentReport.getTitle() + "\" (" + reason + ").",
+                            Notification.TYPE_SYSTEM,
+                            false,
+                            System.currentTimeMillis()
+                    ));
+                    runOnUiThread(() -> {
+                        setResult(RESULT_OK);
                         FindoraAlertDialog.showInfo(
                                 this,
-                                getString(R.string.dialog_flag_title),
-                                getString(R.string.dialog_flag_sent)
-                        ))
-                .show();
+                                getString(R.string.flag_success_title),
+                                getString(R.string.flag_success_message)
+                        );
+                    });
+                } else {
+                    runOnUiThread(() -> FindoraAlertDialog.showWarning(
+                            this,
+                            getString(R.string.flag_error_title),
+                            getString(R.string.flag_err_save_failed)
+                    ));
+                }
+            });
+        });
+
+        dialog.setContentView(content);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        dialog.show();
     }
 
     private void toggleResolvedStatus() {
