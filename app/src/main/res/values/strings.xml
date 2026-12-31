@@ -52,4 +52,28 @@
     <string name="splash_mode_cloud">Cloud Connected</string>
     <string name="login_placeholder_title">Sign in to Findora</string>
     <string name="login_placeholder_subtitle">Authentication screen coming next.</string>
+
+    <!-- Login Screen -->
+    <string name="login_header_title">Welcome Back</string>
+    <string name="login_header_subtitle">Sign in to report, track, and recover lost items.</string>
+    <string name="label_email">Email address</string>
+    <string name="label_password">Password</string>
+    <string name="btn_forgot_password">Forgot password?</string>
+    <string name="btn_login">Sign In</string>
+    <string name="label_or">OR</string>
+    <string name="btn_demo_login">Try Demo Account</string>
+    <string name="login_demo_hint">Demo: alex@findora.app  •  password123</string>
+    <string name="login_no_account">Don\'t have an account?</string>
+    <string name="btn_create_account">Create Account</string>
+    <string name="err_email_required">Please enter your email address.</string>
+    <string name="err_email_invalid">Please enter a valid email address.</string>
+    <string name="err_password_required">Please enter your password.</string>
+    <string name="err_password_short">Password must be at least 6 characters.</string>
+    <string name="loading_signing_in">Signing you in...</string>
+    <string name="dialog_login_failed">Sign In Failed</string>
+    <string name="dialog_forgot_title">Reset Password</string>
+    <string name="dialog_forgot_demo_message">In SQLite demo mode, passwords are stored locally. Use the demo account (alex@findora.app / password123) or create a new account.</string>
+    <string name="dialog_forgot_firebase_message">If an account exists for %1$s, a password reset link will be sent to that email.</string>
+    <string name="register_placeholder_title">Create Account</string>
+    <string name="register_placeholder_subtitle">Registration screen coming next.</string>
 </resources>
