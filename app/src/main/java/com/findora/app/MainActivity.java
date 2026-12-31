@@ -12,6 +12,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.findora.app.data.db.DemoDataSeeder;
 import com.findora.app.ui.common.EmptyStateView;
 import com.findora.app.ui.common.FindoraAlertDialog;
 import com.findora.app.ui.common.FindoraInputHelper;
@@ -19,9 +20,13 @@ import com.findora.app.ui.common.FindoraLoadingDialog;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class MainActivity extends AppCompatActivity {
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final ExecutorService dbExecutor = Executors.newSingleThreadExecutor();
     private FindoraLoadingDialog loadingDialog;
     private TextInputLayout searchInputLayout;
     private EmptyStateView emptyStateView;
@@ -31,6 +36,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+
+        dbExecutor.execute(() -> DemoDataSeeder.seedIfNeeded(getApplicationContext()));
 
         View root = findViewById(R.id.main);
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
@@ -100,6 +107,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         mainHandler.removeCallbacksAndMessages(null);
+        dbExecutor.shutdown();
         if (loadingDialog != null) {
             loadingDialog.dismiss();
         }
