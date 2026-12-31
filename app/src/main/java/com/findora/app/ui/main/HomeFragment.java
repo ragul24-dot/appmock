@@ -29,6 +29,7 @@ import com.findora.app.model.ItemReport;
 import com.findora.app.ui.common.EmptyStateView;
 import com.findora.app.ui.common.FindoraAlertDialog;
 import com.findora.app.ui.home.ItemReportAdapter;
+import com.findora.app.ui.report.ReportFoundActivity;
 import com.findora.app.ui.report.ReportItemActivity;
 import com.findora.app.util.DateUtils;
 import com.findora.app.util.SessionManager;
@@ -209,12 +210,11 @@ public class HomeFragment extends Fragment {
             reportLauncher.launch(intent);
         });
 
-        view.findViewById(R.id.btnReportFound).setOnClickListener(v ->
-                FindoraAlertDialog.showInfo(
-                        requireActivity(),
-                        getString(R.string.btn_report_found),
-                        getString(R.string.home_report_soon)
-                ));
+        view.findViewById(R.id.btnReportFound).setOnClickListener(v -> {
+            Intent intent = new Intent(requireContext(), ReportFoundActivity.class);
+            intent.putExtra(ReportItemActivity.EXTRA_REPORT_TYPE, ItemReport.TYPE_FOUND);
+            reportLauncher.launch(intent);
+        });
 
         view.findViewById(R.id.btnNotifications).setOnClickListener(v ->
                 FindoraAlertDialog.showInfo(

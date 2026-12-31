@@ -163,12 +163,14 @@ public class ReportItemActivity extends AppCompatActivity {
             headerSubtitle.setText(R.string.report_found_subtitle);
             tilDate.setHint(getString(R.string.label_date_found));
             tilItemTitle.setStartIconDrawable(R.drawable.ic_found_item);
+            tilRewardNote.setVisibility(View.GONE);
             submitBtn.setText(R.string.btn_submit_found);
         } else {
             headerTitle.setText(R.string.report_lost_title);
             headerSubtitle.setText(R.string.report_lost_subtitle);
             tilDate.setHint(getString(R.string.label_date_lost));
             tilItemTitle.setStartIconDrawable(R.drawable.ic_lost_item);
+            tilRewardNote.setVisibility(View.VISIBLE);
             submitBtn.setText(R.string.btn_submit_lost);
         }
     }
@@ -336,12 +338,33 @@ public class ReportItemActivity extends AppCompatActivity {
                         false,
                         System.currentTimeMillis()
                 ));
+                notifyPossibleMatches(saved);
                 firestoreManager.syncReport(saved, syncRes ->
                         runOnUiThread(() -> onSaveComplete(result)));
             } else {
                 runOnUiThread(() -> onSaveComplete(result));
             }
         });
+    }
+
+    private void notifyPossibleMatches(ItemReport saved) {
+        String oppositeType = saved.isLost() ? ItemReport.TYPE_FOUND : ItemReport.TYPE_LOST;
+        List<ItemReport> candidates = reportRepository.getReportsByCategory(oppositeType, saved.getCategoryId());
+        for (ItemReport candidate : candidates) {
+            if (candidate.getUserId().equals(saved.getUserId()) || candidate.isResolved()) {
+                continue;
+            }
+            dao.insertNotification(new Notification(
+                    "notif_" + UUID.randomUUID().toString().substring(0, 8),
+                    candidate.getUserId(),
+                    saved.getReportId(),
+                    "Possible Match Found",
+                    "\"" + saved.getTitle() + "\" was reported in " + saved.getCategoryName() + " near " + saved.getLocation() + ".",
+                    Notification.TYPE_MATCH,
+                    false,
+                    System.currentTimeMillis()
+            ));
+        }
     }
 
     private void onSaveComplete(OperationResult<ItemReport> result) {
